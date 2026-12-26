@@ -2,30 +2,20 @@
 
 import pandas as pd
 
+from densite import joindre_densite
+
 ANNEE_AFFICHEE = 2024
+
 
 # 1. Lecture des données
 fr = pd.read_parquet("data/raw/delinquance_communale.parquet")
-grille = pd.read_excel(
-    "data/raw/fichier_diffusion_2026.xlsx",
-    sheet_name="Maille communale",
-    skiprows=4,
-    dtype={"CODGEO": str},
-)
-grille = grille[["CODGEO", "DENS", "LIBDENS_AAV"]]
+
+
 
 # 2. On garde les lignes qui ont un taux (toutes les années)
 fr_ok = fr[fr["taux_pour_mille"].notnull()]
 
-# 3. Jointure avec la grille de densité
-fr_dens = fr_ok.merge(
-    grille,
-    how="left",
-    left_on="CODGEO_2026",
-    right_on="CODGEO",
-    validate="many_to_one",
-)
-
+fr_dens = joindre_densite(fr_ok, "CODGEO_2026")
 # 4. On retire les communes sans densité (arrondissements de Paris, Lyon, Marseille)
 fr_final = fr_dens[fr_dens["LIBDENS_AAV"].notnull()]
 
