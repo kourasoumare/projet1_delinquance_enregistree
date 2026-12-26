@@ -59,3 +59,14 @@ base communale : 31 050 lignes, 207 communes, 15 indicateurs.
 | Couverture | Grille complète : 207 communes × 10 années (2016-2025) × 15 indicateurs = 31 050 lignes |
 | Indicateurs | 15 en base communale sur 18 dans la notice : homicides, tentatives d'homicide et « usage hors AFD » n'existent qu'en bases départementale et régionale |
 | Valeurs aberrantes | À faire (méthode de l'écart interquartile sur `taux_pour_mille`, par indicateur) |
+
+## ANO-05 : arrondissements sans type de densité
+
+| Champ | Contenu |
+|---|---|
+| Colonne(s) | `DENS`, `LIBDENS_AAV` (après jointure avec la grille INSEE) |
+| Description | Dans la base communale France entière, les arrondissements de Paris (75101 à 75120), Lyon (69381 à 69389) et Marseille (13201 à 13216) n'ont pas de correspondance dans la grille de densité INSEE : `DENS` et `LIBDENS_AAV` restent vides après la jointure. |
+| Ampleur | 45 communes dans la base France (20 + 9 + 16), soit 6 660 lignes avec un taux ; 0 dans le 44 (207 communes sur 207 appariées). |
+| Cause probable | La grille INSEE ne décrit que la commune entière (Paris, Lyon, Marseille), alors que le SSMSI diffuse aussi les arrondissements dans sa base communale. |
+| Traitement retenu | Signalé et exclu. Le script `src/q3_densite_h1.py` retire les lignes sans densité (`LIBDENS_AAV` vide) avant les médianes. La jointure est faite par `joindre_densite()` (`src/densite.py`) avec `how="left"` et `validate="many_to_one"`, qui garde toutes les lignes de délinquance et empêche les doublons. |
+| Impact | Q3 et H1 : ces 45 arrondissements ne sont pas comptés dans les médianes France. Aucun effet sur le 44. La jointure du 44 (#7) a 0 commune sans correspondance. |
