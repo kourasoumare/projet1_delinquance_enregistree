@@ -1,31 +1,15 @@
 """Jointure de la grille de densité INSEE aux données de délinquance (44)."""
 
-import pandas as pd
+from cleaning import charger_donnees_propres
+from densite import joindre_densite
 
 # 1. Lecture des données de délinquance
-df = pd.read_parquet("data/processed/delinquance_44.parquet")
+df = charger_donnees_propres()
 
-# 2. Lecture de la grille INSEE (onglet des communes, 4 lignes de titre à sauter)
-grille = pd.read_excel(
-    "data/raw/fichier_diffusion_2026.xlsx",
-    sheet_name="Maille communale",
-    skiprows=4,
-    dtype={"CODGEO": str},
-)
+# 2. Jointure avec la grille de densité
+df_dens = joindre_densite(df, "code_commune")
 
-# 3. On ne garde que la Loire-Atlantique (codes qui commencent par 44)
-grille_44 = grille[grille["CODGEO"].str.startswith("44")]
 
-# 4. On ne garde que les colonnes utiles
-grille_44 = grille_44[["CODGEO", "LIBDENS_AAV", "DENS"]]
-
-# 5. Jointure : on garde toutes les lignes de délinquance
-df_dens = df.merge(
-    grille_44,
-    how="left",
-    left_on="code_commune",
-    right_on="CODGEO",
-)
 
 # 6. Vérifications
 print("Lignes et colonnes avant :", df.shape)
