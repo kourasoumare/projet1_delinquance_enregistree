@@ -28,6 +28,8 @@ SOURCES = {
     "donnee-reg-data.gouv-2025-geographie2026-produit-le2026-06-25.csv",
     "metadonnees_ssmsi.pdf": URL_BASE + "20260709-120136/"
     "fichier-metadonnees-data-gouv-geographie-delinquance-juillet2026.pdf",
+       # Grille communale de densité (source : INSEE).
+    "fichier_diffusion_2026.xlsx": "https://www.insee.fr/fr/statistiques/fichier/8571524/fichier_diffusion_2026.xlsx",
 }
 
 
