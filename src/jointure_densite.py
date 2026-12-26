@@ -9,8 +9,6 @@ df = charger_donnees_propres()
 # 2. Jointure avec la grille de densité
 df_dens = joindre_densite(df, "code_commune")
 
-
-
 # 6. Vérifications
 print("Lignes et colonnes avant :", df.shape)
 print("Lignes et colonnes après :", df_dens.shape)
