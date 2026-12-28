@@ -4,7 +4,9 @@ import pandas as pd
 
 from densite import joindre_densite
 
-ANNEE_AFFICHEE = 2024
+# Année affichée : 2025, la dernière année disponible. Les calculs portent
+# sur toutes les années (2016-2025).
+ANNEE_AFFICHEE = 2025
 
 
 # 1. Lecture des données
