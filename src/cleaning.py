@@ -10,7 +10,8 @@ import pandas as pd
 
 FICHIER_BRUT = Path("data/raw/delinquance_communale.parquet")
 FICHIER_PROPRE = Path("data/processed/delinquance_44.parquet")
-
+FICHIER_DEP = Path("data/raw/delinquance_departementale.csv")
+FICHIER_REG = Path("data/raw/delinquance_regionale.csv")
 
 def charger_brut_44(chemin=FICHIER_BRUT):
     """Lit la base communale brute en ne gardant que les communes du 44.
@@ -58,6 +59,45 @@ def verifier(df):
 def charger_donnees_propres(chemin=FICHIER_PROPRE):
     """Charge les données nettoyées du 44 (fonction commune à l'équipe)."""
     return pd.read_parquet(chemin)
+
+
+def lire_csv_ssmsi(chemin, colonnes_codes):
+    """Lit un CSV SSMSI (départemental ou régional) avec le bon format.
+
+    Paramètres : chemin (Path), colonnes_codes (liste des colonnes de codes
+    géographiques à garder en texte). Renvoie un DataFrame.
+    """
+    df = pd.read_csv(
+        chemin,
+        sep=";",
+        decimal=",",  # les taux sont écrits « 0,0078 »
+        encoding="utf-8-sig",  # retire le caractère invisible du début
+        dtype={colonne: str for colonne in colonnes_codes},  # garde « 01 »
+    )
+    df["indicateur"] = df["indicateur"].astype(str)
+    df["unite_de_compte"] = df["unite_de_compte"].astype(str)
+    return df
+
+
+def charger_base_departementale(chemin=FICHIER_DEP):
+    """Charge la base départementale (tous les départements, 2016-2025)."""
+    df = lire_csv_ssmsi(chemin, ["Code_departement", "Code_region"])
+    # Mêmes noms en minuscules que code_commune, pour toute l'équipe.
+    df = df.rename(
+        columns={"Code_departement": "code_departement", "Code_region": "code_region"}
+    )
+    cle = ["code_departement", "annee", "indicateur"]
+    assert not df.duplicated(cle).any(), "Doublon département × année × indicateur"
+    return df
+
+
+def charger_base_regionale(chemin=FICHIER_REG):
+    """Charge la base régionale (toutes les régions, 2016-2025)."""
+    df = lire_csv_ssmsi(chemin, ["Code_region"])
+    df = df.rename(columns={"Code_region": "code_region"})
+    cle = ["code_region", "annee", "indicateur"]
+    assert not df.duplicated(cle).any(), "Doublon région × année × indicateur"
+    return df
 
 
 def main():
