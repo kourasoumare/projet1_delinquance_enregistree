@@ -70,3 +70,13 @@ base communale : 31 050 lignes, 207 communes, 15 indicateurs.
 | Cause probable | La grille INSEE ne décrit que la commune entière (Paris, Lyon, Marseille), alors que le SSMSI diffuse aussi les arrondissements dans sa base communale. |
 | Traitement retenu | Signalé et exclu. Le script `src/q3_densite_h1.py` retire les lignes sans densité (`LIBDENS_AAV` vide) avant les médianes. La jointure est faite par `joindre_densite()` (`src/densite.py`) avec `how="left"` et `validate="many_to_one"`, qui garde toutes les lignes de délinquance et empêche les doublons. |
 | Impact | Q3 et H1 : ces 45 arrondissements ne sont pas comptés dans les médianes France. Aucun effet sur le 44. La jointure du 44 (#7) a 0 commune sans correspondance. |
+## ANO-06 : format des CSV départemental et régional
+
+| Champ | Contenu |
+|---|---|
+| Colonne(s) | `taux_pour_mille`, `Code_departement`, `Code_region`, et la première colonne de chaque fichier |
+| Description | Les deux CSV ne se lisent pas correctement avec les réglages par défaut de pandas : séparateur `;`, virgule décimale (« 0,0078318 »), caractère invisible (BOM) en début de fichier et codes avec zéro initial (« 01 »). |
+| Ampleur | Les deux fichiers entiers : 18 180 lignes (départements) et 3 240 lignes (régions), 100 % |
+| Cause probable | Export au format français (séparateur `;` et virgule décimale), différent du Parquet communal |
+| Traitement retenu | Corrigé à la lecture par `lire_csv_ssmsi()` dans `src/cleaning.py` : `sep=";"`, `decimal=","`, `encoding="utf-8-sig"`, codes lus en texte. Colonnes renommées en `code_departement` et `code_region`. Aucune valeur modifiée ni supprimée. |
+| Impact | Q1 et Q2 : charger ces bases avec `charger_base_departementale()` et `charger_base_regionale()`, sinon les taux sont lus comme du texte et « 01 » peut devenir 1. |
