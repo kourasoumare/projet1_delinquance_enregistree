@@ -59,3 +59,14 @@ base communale : 31 050 lignes, 207 communes, 15 indicateurs.
 | Couverture | Grille complète : 207 communes × 10 années (2016-2025) × 15 indicateurs = 31 050 lignes |
 | Indicateurs | 15 en base communale sur 18 dans la notice : homicides, tentatives d'homicide et « usage hors AFD » n'existent qu'en bases départementale et régionale |
 | Valeurs aberrantes | À faire (méthode de l'écart interquartile sur `taux_pour_mille`, par indicateur) |
+
+## ANO-06 : format des CSV départemental et régional
+
+| Champ | Contenu |
+|---|---|
+| Colonne(s) | `taux_pour_mille`, `Code_departement`, `Code_region`, et la première colonne de chaque fichier |
+| Description | Les deux CSV ne se lisent pas correctement avec les réglages par défaut de pandas : séparateur `;`, virgule décimale (« 0,0078318 »), caractère invisible (BOM) en début de fichier et codes avec zéro initial (« 01 »). |
+| Ampleur | Les deux fichiers entiers : 18 180 lignes (départements) et 3 240 lignes (régions), 100 % |
+| Cause probable | Export au format français (séparateur `;` et virgule décimale), différent du Parquet communal |
+| Traitement retenu | Corrigé à la lecture par `lire_csv_ssmsi()` dans `src/cleaning.py` : `sep=";"`, `decimal=","`, `encoding="utf-8-sig"`, codes lus en texte. Colonnes renommées en `code_departement` et `code_region`. Aucune valeur modifiée ni supprimée. |
+| Impact | Q1 et Q2 : charger ces bases avec `charger_base_departementale()` et `charger_base_regionale()`, sinon les taux sont lus comme du texte et « 01 » peut devenir 1. |
