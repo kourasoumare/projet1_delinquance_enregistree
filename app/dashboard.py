@@ -15,11 +15,10 @@ import streamlit as st
 RACINE_DEPOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(RACINE_DEPOT))
 
-from src.cleaning import charger_donnees_propres
+from src.cleaning import charger_base_departementale, charger_donnees_propres
 from src.indicators import base_100, comparer_periodes, tableau_delits_annees
 
 SOURCE = "Source : SSMSI, ministère de l'Intérieur, mise à jour du 09/07/2026"
-FICHIER_DEPARTEMENTAL = RACINE_DEPOT / "data" / "raw" / "delinquance_departementale.csv"
 
 
 @st.cache_data
@@ -33,28 +32,12 @@ def charger_donnees():
 
 
 @st.cache_data
-def charger_base_departementale():
-    """Charge la base départementale (utilisée par la Q1).
-
-    À remplacer par la fonction de chargement de src/cleaning.py
-    quand Mahamane l'aura ajoutée.
-    utf-8-sig : retire le caractère invisible du début du fichier.
-    decimal="," : les taux sont écrits avec une virgule.
-    dtype=str : garde le zéro des codes département et région.
-    """
-    return pd.read_csv(
-        FICHIER_DEPARTEMENTAL,
-        sep=None,
-        engine="python",
-        encoding="utf-8-sig",
-        decimal=",",
-        dtype={"Code_departement": str, "Code_region": str},
-    )
-
-
-@st.cache_data
 def calculer_q1():
-    """Calcule une seule fois les tableaux de la Q1 pour la Loire-Atlantique."""
+    """Calcule une seule fois les tableaux de la Q1 pour la Loire-Atlantique.
+
+    La Q1 utilise la base départementale : la somme des communes sous-estime
+    le total, car une partie des valeurs communales n'est pas diffusée.
+    """
     tableau = tableau_delits_annees(charger_base_departementale())
     return tableau, base_100(tableau), comparer_periodes(tableau)
 

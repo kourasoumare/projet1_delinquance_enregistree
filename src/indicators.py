@@ -14,11 +14,11 @@ ANNEES_APRES = (2021, 2022, 2023, 2024, 2025)
 def tableau_delits_annees(dep, code_departement="44"):
     """Renvoie un tableau avec une ligne par délit et une colonne par année.
 
-    dep : la base départementale.
+    dep : la base départementale, chargée avec charger_base_departementale().
     code_departement : le département choisi, en texte ("44" par défaut).
     Les cases contiennent le nombre de faits enregistrés.
     """
-    dep_choisi = dep[dep["Code_departement"] == code_departement]
+    dep_choisi = dep[dep["code_departement"] == code_departement]
     dep_choisi = dep_choisi[dep_choisi["indicateur"] != INDICATEUR_AFD]
 
     return dep_choisi.pivot_table(
